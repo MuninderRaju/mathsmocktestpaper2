@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET Paper 2 Maths - Bilingual Quiz</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background-color: #0056b3; color: white; text-align: center; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { margin: 0; font-size: 1.4rem; }
+        p { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+        .container { flex: 1; max-width: 800px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 95%; box-sizing: border-box; }
+        
+        .loading-msg { text-align: center; color: #666; padding: 20px; font-weight: bold; }
+
+        .question-box { margin-bottom: 25px; border-bottom: 2px solid #e9ecef; padding-bottom: 20px; }
+        
+        /* Bilingual Styles */
+        .q-eng { font-weight: bold; color: #2c3e50; font-size: 1.05rem; margin-bottom: 5px; }
+        .q-tel { font-weight: bold; color: #0056b3; font-size: 1.1rem; margin-bottom: 15px; }
+        
+        .options label { display: flex; align-items: flex-start; margin: 8px 0; cursor: pointer; padding: 12px; border-radius: 6px; background-color: #f8f9fa; border: 1px solid #dee2e6; transition: background 0.2s; }
+        .options label:hover { background-color: #e2e6ea; }
+        input[type="radio"] { margin-right: 12px; margin-top: 4px; transform: scale(1.2); flex-shrink: 0; }
+        
+        #submit-btn { display: none; background-color: #28a745; color: white; border: none; padding: 15px; font-size: 18px; cursor: pointer; border-radius: 5px; width: 100%; margin-top: 20px; font-weight: bold; }
+        #submit-btn:hover { background-color: #218838; }
+
+        .result-section { display: none; margin-top: 20px; padding: 20px; background-color: #d1e7dd; border: 1px solid #badbcc; border-radius: 8px; text-align: center; }
+        .review-section { display: none; margin-top: 20px; }
+        .review-btn { background-color: #0d6efd; color: white; border: none; padding: 10px 20px; margin-top: 15px; border-radius: 5px; cursor: pointer; }
+        
+        .correct-answer { color: #0f5132; font-weight: bold; background-color: #d1e7dd; padding: 2px 6px; border-radius: 4px; }
+        .wrong-answer { color: #842029; text-decoration: line-through; margin-right: 8px; }
+        .explanation { background-color: #fff3cd; padding: 15px; margin-top: 10px; border-left: 5px solid #ffc107; font-size: 0.95rem; border-radius: 4px; line-height: 1.5; }
+
+        footer { background-color: #343a40; color: white; text-align: center; padding: 25px 10px; margin-top: auto; }
+        .footer-name { font-size: 1.3rem; font-weight: bold; color: #ffc107; margin-bottom: 8px; }
+        .footer-details { font-size: 0.95rem; color: #ced4da; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>TS/AP TET Paper 2 - Maths (Bilingual)</h1>
+    <p>30 Marks - Application Method Quiz</p>
+</header>
+
+<div class="container">
+    <div id="quiz-container">
+        <div class="loading-msg">Loading Questions... Please wait.<br>ప్రశ్నలు లోడ్ అవుతున్నాయి...</div>
+    </div>
+
+    <button id="submit-btn" onclick="submitQuiz()">Submit Quiz (పరీక్ష ముగించు)</button>
+
+    <div id="result" class="result-section">
+        <h2>Your Score: <span id="score" style="font-size: 1.5em;"></span> / 30</h2>
+        <button class="review-btn" onclick="showReview()">View Detailed Solutions (వివరణ చూడండి)</button>
+    </div>
+
+    <div id="review" class="review-section">
+        <h3 style="border-bottom: 2px solid #0d6efd; padding-bottom: 10px; margin-bottom: 20px;">Detailed Analysis / జవాబుల విశ్లేషణ:</h3>
+        <div id="review-content"></div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-name">A. Muninder Raju</div>
+    <div class="footer-details">
+        Gazetted Headmaster<br>
+        ZPHS Chincholi B<br>
+        Nirmal District, Telangana
+    </div>
+</footer>
+
+<script>
+    const quizData = [
+        {
+            id: 1,
+            q_eng: "The area of a square field is 1024 sq.m. What is the cost of fencing it with 3 rounds at the rate of Rs. 50 per meter?",
+            q_tel: "ఒక చతురస్రాకార పొలం వైశాల్యం 1024 చ.మీ. ఆ పొలం చుట్టూ 3 వరుసల కంచె వేయడానికి ఒక మీటరుకు రూ. 50 చొప్పున ఎంత ఖర్చు అవుతుంది?",
+            options: ["Rs. 19,200", "Rs. 6,400", "Rs. 12,800", "Rs. 15,000"],
+            answer: 0,
+            expl: "Area (వైశాల్యం) a² = 1024 => side (భుజం) a = 32m. Perimeter (చుట్టుకొలత) 4a = 128m. <br>Total wire for 3 rounds = 3 × 128 = 384m. <br>Cost = 384 × 50 = Rs. 19,200."
+        },
+        {
+            id: 2,
+            q_eng: "Ravi's salary is 20% less than Ramu's salary. By what percentage is Ramu's salary more than Ravi's?",
+            q_tel: "రవి జీతం రాము జీతం కంటే 20% తక్కువ. అయినా రాము జీతం రవి జీతం కంటే ఎంత శాతం ఎక్కువ?",
+            options: ["20%", "25%", "30%", "15%"],
+            answer: 1,
+            expl: "Formula: (R / (100-R)) × 100. <br>=> (20/80) × 100 = (1/4) × 100 = 25%."
+        },
+        {
+            id: 3,
+            q_eng: "The LCM of two numbers is 60 and their HCF is 5. If one number is 15, what is the other number?",
+            q_tel: "రెండు సంఖ్యల కసాగు (LCM) 60, గసాభా (HCF) 5. ఒక సంఖ్య 15 అయితే రెండవ సంఖ్య ఎంత?",
+            options: ["20", "25", "30", "35"],
+            answer: 0,
+            expl: "LCM × HCF = Product of numbers (సంఖ్యల లబ్దం). <br>60 × 5 = 15 × b <br>300 = 15b => b = 20."
+        },
+        {
+            id: 4,
+            q_eng: "If the base of a triangle is increased by 20% and height is decreased by 10%, what is the percentage change in its area?",
+            q_tel: "ఒక త్రిభుజం భూమిని 20% పెంచి, ఎత్తును 10% తగ్గించినట్లయితే, దాని వైశాల్యంలో వచ్చే మార్పు శాతం ఎంత?",
+            options: ["8% Increase", "10% Increase", "8% Decrease", "12% Increase"],
+            answer: 0,
+            expl: "Formula: x + y + (xy/100). Here x=20, y=-10. <br>=> 20 - 10 + (20 × -10)/100 <br>=> 10 - 2 = 8% Increase (పెరుగుదల)."
+        },
+        {
+            id: 5,
+            q_eng: "A and B can do a work in 12 days, B and C in 15 days, C and A in 20 days. In how many days can they complete it together?",
+            q_tel: "A, B లు ఒక పనిని 12 రోజుల్లో, B, C లు 15 రోజుల్లో, C, A లు 20 రోజుల్లో చేయగలరు. ముగ్గురూ కలిసి ఎన్ని రోజుల్లో చేస్తారు?",
+            options: ["5 days", "10 days", "12 days", "15 days"],
+            answer: 1,
+            expl: "2(A+B+C)'s 1 day work = 1/12 + 1/15 + 1/20 = 12/60 = 1/5. <br>(A+B+C)'s 1 day work = 1/10. <br>So, 10 days."
+        },
+        {
+            id: 6,
+            q_eng: "By selling an article for Rs. 720, a loss of 20% is incurred. To gain 10%, what should be the selling price?",
+            q_tel: "ఒక వస్తువును రూ. 720 కు అమ్మడం వల్ల 20% నష్టం వచ్చింది. 10% లాభం రావాలంటే ఆ వస్తువును ఎంతకు అమ్మాలి?",
+            options: ["Rs. 900", "Rs. 990", "Rs. 1080", "Rs. 880"],
+            answer: 1,
+            expl: "CP = SP / (1 - Loss%) = 720 / 0.8 = 900. <br>New SP = 900 × 1.10 = Rs. 990."
+        },
+        {
+            id: 7,
+            q_eng: "How many prime numbers are there between 1 and 50?",
+            q_tel: "1 నుండి 50 వరకు గల ప్రధాన సంఖ్యల సంఖ్య ఎంత?",
+            options: ["12", "13", "14", "15"],
+            answer: 3,
+            expl: "Primes (ప్రధాన సంఖ్యలు): 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47. Total = 15."
+        },
+        {
+            id: 8,
+            q_eng: "What is the angle between the hands of a clock at 3:30?",
+            q_tel: "గడియారంలో సమయం 3:30 అయినప్పుడు రెండు ముళ్ళ మధ్య కోణం ఎంత?",
+            options: ["90°", "75°", "105°", "60°"],
+            answer: 1,
+            expl: "Angle = |(11/2)M - 30H| <br>= |(11/2)×30 - 30×3| <br>= |165 - 90| = 75°."
+        },
+        {
+            id: 9,
+            q_eng: "If the side of an equilateral triangle is doubled, its area becomes how many times?",
+            q_tel: "సమబాహు త్రిభుజం యొక్క ప్రతి భుజాన్ని 2 రెట్లు చేస్తే, దాని వైశాల్యం ఎన్ని రెట్లు అవుతుంది?",
+            options: ["2 times", "3 times", "4 times", "8 times"],
+            answer: 2,
+            expl: "Area is proportional to side squared (a²). If side becomes 2a, Area becomes (2a)² = 4a². So, 4 times (4 రెట్లు)."
+        },
+        {
+            id: 10,
+            q_eng: "The radius of a cylinder is 7cm and height is 10cm. What is its volume?",
+            q_tel: "ఒక స్థూపం వ్యాసార్థం 7 సెం.మీ, ఎత్తు 10 సెం.మీ అయితే దాని ఘనపరిమాణం ఎంత?",
+            options: ["1540 cc", "1450 cc", "770 cc", "3080 cc"],
+            answer: 0,
+            expl: "Volume V = πr²h = (22/7) × 7 × 7 × 10 = 1540 cc."
+        },
+        {
+            id: 11,
+            q_eng: "If x + 1/x = 4, then find the value of x² + 1/x².",
+            q_tel: "x + 1/x = 4 అయితే x² + 1/x² విలువ ఎంత?",
+            options: ["14", "16", "12", "18"],
+            answer: 0,
+            expl: "x² + 1/x² = (x + 1/x)² - 2 <br>= 4² - 2 = 16 - 2 = 14."
+        },
+        {
+            id: 12,
+            q_eng: "What is the sum of squares of the first 10 natural numbers?",
+            q_tel: "మొదటి 10 సహజ సంఖ్యల వర్గాల మొత్తం ఎంత?",
+            options: ["385", "3025", "225", "55"],
+            answer: 0,
+            expl: "Formula: n(n+1)(2n+1)/6. <br>For n=10: (10×11×21)/6 = 385."
+        },
+        {
+            id: 13,
+            q_eng: "Find the sum of interior angles of a Heptagon.",
+            q_tel: "సప్తభుజి (Heptagon) లోని అంతర కోణాల మొత్తం ఎంత?",
+            options: ["720°", "900°", "1080°", "1260°"],
+            answer: 1,
+            expl: "Sum = (n-2) × 180°. <br>For Heptagon, n=7. <br>(7-2) × 180° = 5 × 180° = 900°."
+        },
+        {
+            id: 14,
+            q_eng: "A train running at 90 kmph crosses a pole in 10 seconds. What is the length of the train?",
+            q_tel: "ఒక రైలు 90 kmph వేగంతో ప్రయాణిస్తూ ఒక స్తంభాన్ని 10 సెకన్లలో దాటితే, రైలు పొడవు ఎంత?",
+            options: ["150 m", "250 m", "300 m", "200 m"],
+            answer: 1,
+            expl: "Speed in m/s = 90 × (5/18) = 25 m/s. <br>Distance = Speed × Time = 25 × 10 = 250 m."
+        },
+        {
+            id: 15,
+            q_eng: "If two coins are tossed, what is the probability of getting at least one head?",
+            q_tel: "రెండు నాణేలను ఎగురవేసినప్పుడు కనీసం ఒక బొమ్మ పడే సంభావ్యత ఎంత?",
+            options: ["1/4", "1/2", "3/4", "1"],
+            answer: 2,
+            expl: "Outcomes: HH, HT, TH, TT (Total 4). <br>At least one head: HH, HT, TH (3 outcomes). <br>Probability = 3/4."
+        },
+        {
+            id: 16,
+            q_eng: "The diameter of a cycle wheel is 70cm. How much distance will it cover in 100 revolutions?",
+            q_tel: "ఒక సైకిల్ చక్రం వ్యాసం 70 సెం.మీ. అది 100 చుట్లు తిరిగితే ప్రయాణించే దూరం ఎంత?",
+            options: ["110 m", "220 m", "175 m", "330 m"],
+            answer: 1,
+            expl: "Circumference = πd = (22/7)×70 = 220 cm. <br>100 revolutions = 22000 cm = 220 m."
+        },
+        {
+            id: 17,
+            q_eng: "A, B, C invested Rs. 5000, 7000, 8000. If total profit is Rs. 10000, what is C's share?",
+            q_tel: "A, B, C లు 5000, 7000, 8000 పెట్టుబడి పెట్టారు. రూ. 10,000 లాభం వస్తే, C వాటా ఎంత?",
+            options: ["Rs. 3500", "Rs. 4000", "Rs. 4500", "Rs. 5000"],
+            answer: 1,
+            expl: "Ratio = 5:7:8. Total parts = 20. <br>C's share = (8/20) × 10000 = Rs. 4000."
+        },
+        {
+            id: 18,
+            q_eng: "The difference between Compound Interest and Simple Interest on Rs. 5000 at 10% for 2 years is?",
+            q_tel: "రూ. 5000 పై 10% వడ్డీతో 2 ఏళ్లకు అయ్యే చక్రవడ్డీ, బారువడ్డీల భేదం?",
+            options: ["Rs. 50", "Rs. 100", "Rs. 150", "Rs. 200"],
+            answer: 0,
+            expl: "Difference for 2 years = P(R/100)² <br>= 5000(10/100)² = 5000(1/100) = Rs. 50."
+        },
+        {
+            id: 19,
+            q_eng: "If a/b = 4/5 and b/c = 15/16, then find a:c.",
+            q_tel: "a/b = 4/5 మరియు b/c = 15/16 అయితే a:c విలువ ఎంత?",
+            options: ["3:4", "4:3", "1:2", "5:4"],
+            answer: 0,
+            expl: "a/c = (a/b) × (b/c) = (4/5) × (15/16) = 3/4."
+        },
+        {
+            id: 20,
+            q_eng: "The lengths of sides of a triangle are 10m, 8m, 6m. It is a?",
+            q_tel: "ఒక త్రిభుజ భుజాలు 10మీ, 8మీ, 6మీ. అది ఏ రకమైన త్రిభుజం?",
+            options: ["Acute angled", "Obtuse angled", "Right angled", "Equilateral"],
+            answer: 2,
+            expl: "6² + 8² = 36 + 64 = 100 = 10². <br>Pythagoras theorem satisfied. So, Right Angled Triangle (లంబకోణ త్రిభుజం)."
+        },
+        {
+            id: 21,
+            q_eng: "The angles of a quadrilateral are in ratio 1:2:3:4. The smallest angle is?",
+            q_tel: "ఒక చతుర్భుజంలో కోణాలు 1:2:3:4 నిష్పత్తిలో ఉంటే చిన్న కోణం?",
+            options: ["36°", "18°", "72°", "54°"],
+            answer: 0,
+            expl: "Total ratio = 10. Total sum = 360°. <br>Smallest angle = (1/10) × 360 = 36°."
+        },
+        {
+            id: 22,
+            q_eng: "If 30% of a number is 120, then 17% of that number is?",
+            q_tel: "ఒక సంఖ్యలో 30% విలువ 120 అయితే, ఆ సంఖ్యలో 17% విలువ ఎంత?",
+            options: ["60", "68", "72", "85"],
+            answer: 1,
+            expl: "30% -> 120, so 1% -> 4. <br>17% -> 17 × 4 = 68."
+        },
+        {
+            id: 23,
+            q_eng: "If sin θ = 3/5, find tan θ.",
+            q_tel: "sin θ = 3/5 అయితే tan θ విలువ?",
+            options: ["3/4", "4/3", "5/3", "5/4"],
+            answer: 0,
+            expl: "Opposite=3, Hypotenuse=5 => Adjacent=4 (Pythagorean triplet 3,4,5). <br>tan θ = Opp/Adj = 3/4."
+        },
+        {
+            id: 24,
+            q_eng: "What is the average of the first 5 odd numbers?",
+            q_tel: "మొదటి 5 బేసి సంఖ్యల సగటు ఎంత?",
+            options: ["3", "5", "7", "9"],
+            answer: 1,
+            expl: "Average of first 'n' odd numbers is always 'n'. So, 5."
+        },
+        {
+            id: 25,
+            q_eng: "Simple Interest on Rs. 1000 at 10% per annum for 3 years is?",
+            q_tel: "రూ. 1000 పై 10% చొప్పున 3 ఏళ్లకు అయ్యే బారువడ్డీ?",
+            options: ["Rs. 300", "Rs. 331", "Rs. 100", "Rs. 1331"],
+            answer: 0,
+            expl: "SI = PTR/100 = (1000 × 3 × 10) / 100 = Rs. 300."
+        },
+        {
+            id: 26,
+            q_eng: "The diagonals of a Rhombus intersect each other at?",
+            q_tel: "రాంబస్ (సమ చతుర్భుజం) యొక్క కర్ణాలు పరస్పరం ఎక్కడ ఖండించుకుంటాయి?",
+            options: ["30°", "45°", "60°", "90°"],
+            answer: 3,
+            expl: "Diagonals of a rhombus bisect each other perpendicularly (at 90°)."
+        },
+        {
+            id: 27,
+            q_eng: "Find the value of log 32 (base 2).",
+            q_tel: "log 32 (base 2) విలువ ఎంత?",
+            options: ["5", "4", "3", "2"],
+            answer: 0,
+            expl: "32 = 2⁵. <br>log₂ (2⁵) = 5 log₂ 2 = 5(1) = 5."
+        },
+        {
+            id: 28,
+            q_eng: "The area of a parallelogram with base 10cm and height 5cm is?",
+            q_tel: "భూమి 10 సెం.మీ, ఎత్తు 5 సెం.మీ కలిగిన సమాంతర చతుర్భుజ వైశాల్యం?",
+            options: ["25", "50", "15", "100"],
+            answer: 1,
+            expl: "Area = base × height = 10 × 5 = 50 sq.cm."
+        },
+        {
+            id: 29,
+            q_eng: "What is the 10th term in the AP: 2, 4, 6, 8...?",
+            q_tel: "2, 4, 6, 8, ... అంకశ్రేఢిలో 10వ పదం ఏది?",
+            options: ["18", "20", "22", "24"],
+            answer: 1,
+            expl: "nth term an = a + (n-1)d. <br>a=2, d=2, n=10. <br>a10 = 2 + 9(2) = 2 + 18 = 20."
+        },
+        {
+            id: 30,
+            q_eng: "A room dimensions are 10m x 10m x 5m. Volume of air in it?",
+            q_tel: "ఒక గది కొలతలు 10m, 10m, 5m. గదిలో గాలి ఘనపరిమాణం?",
+            options: ["500", "250", "1000", "100"],
+            answer: 0,
+            expl: "Volume = length × breadth × height = 10 × 10 × 5 = 500 cubic meters."
+        }
+    ];
+
+    window.onload = function() {
+        loadQuiz();
+    };
+
+    function loadQuiz() {
+        const quizContainer = document.getElementById('quiz-container');
+        quizContainer.innerHTML = ''; 
+        
+        quizData.forEach((item, index) => {
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-box';
+            
+            let optionsHtml = '';
+            item.options.forEach((option, i) => {
+                optionsHtml += `<label><input type="radio" name="q${index}" value="${i}"> ${option}</label>`;
+            });
+
+            questionDiv.innerHTML = `
+                <div class="q-eng">${index + 1}. ${item.q_eng}</div>
+                <div class="q-tel">${item.q_tel}</div>
+                <div class="options">${optionsHtml}</div>
+            `;
+            quizContainer.appendChild(questionDiv);
+        });
+
+        document.getElementById('submit-btn').style.display = 'block';
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let reviewHtml = '';
+        let unAnswered = false;
+
+        quizData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAns = selected ? parseInt(selected.value) : -1;
+            
+            if(userAns === -1) unAnswered = true;
+
+            const isCorrect = userAns === item.answer;
+            if (isCorrect) score++;
+
+            reviewHtml += `
+                <div class="question-box" style="border-left: 5px solid ${isCorrect ? '#198754' : '#dc3545'}; padding-left:15px;">
+                    <div class="q-eng">${index + 1}. ${item.q_eng}</div>
+                    <div class="q-tel">${item.q_tel}</div>
+                    <p>Your Answer: <span class="${isCorrect ? 'correct-answer' : 'wrong-answer'}">
+                        ${userAns !== -1 ? item.options[userAns] : 'Not Answered'}
+                    </span></p>
+                    ${!isCorrect ? `<p>Correct Answer: <span class="correct-answer">${item.options[item.answer]}</span></p>` : ''}
+                    <div class="explanation"><strong>వివరణ (Explanation):</strong> <br>${item.expl}</div>
+                </div>
+            `;
+        });
+
+        if(unAnswered && !confirm("You have not answered some questions. Do you want to submit anyway? \n(కొన్ని ప్రశ్నలకు సమాధానాలు ఇవ్వలేదు. అయినా సబ్మిట్ చేస్తారా?)")) {
+            return;
+        }
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('quiz-container').style.display = 'none';
+        document.getElementById('submit-btn').style.display = 'none';
+        
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('review-content').innerHTML = reviewHtml;
+        document.getElementById('result').scrollIntoView();
+    }
+
+    function showReview() {
+        document.getElementById('review').style.display = 'block';
+        document.getElementById('review').scrollIntoView({behavior: 'smooth'});
+    }
+</script>
+</body>
+</html>
